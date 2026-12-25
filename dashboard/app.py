@@ -28,7 +28,7 @@ if f.empty:
     st.stop()
 
 def kpis(x):
-    return {"Orders": len(x), "GMV (Rs)": x.gmv.sum(), "AOV (Rs)": x.gmv.mean(),
+    return {"Orders": len(x), "GMV (Rs lakh)": x.gmv.sum()/1e5, "AOV (Rs)": x.gmv.mean(),
             "Margin/order (Rs)": x.margin.mean(),
             "Repeat rate %": x.customer_id.value_counts().ge(2).mean() * 100,
             "On-time %": x.on_time.mean() * 100}
@@ -36,8 +36,8 @@ def kpis(x):
 def table(col):
     return pd.DataFrame({k: kpis(g) for k, g in f.groupby(col)}).T.round(2)
 
-for box, (name, value) in zip(st.columns(6), kpis(f).items()):
-    box.metric(name, f"{value:,.0f}" if name in ("Orders", "GMV (Rs)") else f"{value:,.2f}")
+for box, (name, value) in zip(st.columns(3)+st.columns(3), kpis(f).items()):
+    box.metric(name, f"{value:,.0f}" if name in ("Orders", "GMV (Rs lakh)") else f"{value:,.2f}")
 
 metric = st.selectbox("Chart metric", list(kpis(f)), index=3)
 left, right = st.columns(2)
